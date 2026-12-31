@@ -23,8 +23,8 @@ export class Bullet {
     this.life += dt;
 
     if (this.behavior === 'curveShot') {
-      const amplitude = 90;
-      const frequency = 6.28;
+      const amplitude = 120;
+      const frequency = 2 * Math.PI;
       this.x = this.initialX + amplitude * Math.sin(this.life * frequency);
     } else if (this.behavior === 'eightLegs') {
       const amplitude = (this.skill.shotIndex || 1) * 35;

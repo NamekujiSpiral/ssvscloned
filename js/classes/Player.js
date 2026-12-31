@@ -3,9 +3,9 @@ import { Particle } from './Particle.js';
 
 export class Player {
   constructor(y, charIndex, color, characters) {
-    this.size = 180;
-    this.width = 140;
-    this.height = 180;
+    this.size = 173;
+    this.width = 173;
+    this.height = 192;
     this.x = VIRTUAL_WIDTH / 2;
     this.y = y;
     this.initialY = y; // 初期Y座標を保存
@@ -13,9 +13,9 @@ export class Player {
     this.color = color;
     this.alive = true;
     this.direction = 0;
-    this.baseSpeed = 2.5;
+    this.baseSpeed = 85 * 5 / 3 / 60;
     this.speed = this.baseSpeed;
-    this.maxSpeed = this.baseSpeed * 1.5;
+    this.maxSpeed = (85 + 8 * 10) * 5 / 3 / 60;
     this.pCount = 0;
     this.cost = 0;
     this.maxCost = 10;

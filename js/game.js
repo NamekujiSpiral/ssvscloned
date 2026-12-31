@@ -427,7 +427,7 @@ import {
     });
 
     players.forEach(pl => {
-        pl.speed = Math.min(pl.maxSpeed, pl.baseSpeed + 0.2 * pl.pCount);
+        pl.speed = Math.min(pl.maxSpeed, pl.baseSpeed + (8 * 5 / 3 / 60) * pl.pCount);
     });
 
     if (window.selectedPlanets.includes(1)) {

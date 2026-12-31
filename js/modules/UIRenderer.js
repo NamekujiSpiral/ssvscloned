@@ -63,7 +63,7 @@ resize() {
   drawCostBar(player, y) {
     const barH = 130;
     const segmentWidth = VIRTUAL_WIDTH / player.maxCost;
-    const segmentMargin = 8;
+    const segmentMargin = 13;
     const cornerRadius = 10;
     const barY = y;
     const barHeight = barH;
