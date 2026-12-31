@@ -23,11 +23,11 @@ export class Bullet {
     this.life += dt;
 
     if (this.behavior === 'curveShot') {
-      const amplitude = 120;
+      const amplitude = 72;
       const frequency = 2 * Math.PI;
       this.x = this.initialX + amplitude * Math.sin(this.life * frequency);
     } else if (this.behavior === 'eightLegs') {
-      const amplitude = (this.skill.shotIndex || 1) * 35;
+      const amplitude = (this.skill.shotIndex || 1) * 21;
       const frequency = 5;
       this.x = this.initialX + amplitude * Math.sin(this.life * frequency);
     } else {
@@ -44,7 +44,7 @@ export class Bullet {
     if ((this.behavior === 'curveLeft' || this.behavior === 'curveRight') && !this.passed) {
       if ((this.vy < 0 && this.y < VIRTUAL_HEIGHT / 2) || (this.vy > 0 && this.y > VIRTUAL_HEIGHT / 2)) {
         this.passed = true;
-        this.vx = this.behavior === 'curveLeft' ? -4 : 4;
+        this.vx = this.behavior === 'curveLeft' ? -2.4 : 2.4;
       }
     }
     if (this.behavior === 'mirror' && !this.passed) {
@@ -57,9 +57,9 @@ export class Bullet {
       if (!this.passed && ((this.vy < 0 && this.y < VIRTUAL_HEIGHT / 2) || (this.vy > 0 && this.y > VIRTUAL_HEIGHT / 2))) {
         this.passed = true;
       }
-      if (this.passed && this.size < 600) {
-        const growthRate = 450; // px/sec
-        this.size = Math.min(600, this.size + growthRate * dt);
+      if (this.passed && this.size < 360) {
+        const growthRate = 270; // px/sec
+        this.size = Math.min(360, this.size + growthRate * dt);
       }
     }
     this.y += this.vy * dt * 60;

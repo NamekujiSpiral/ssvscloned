@@ -3,9 +3,9 @@ import { Particle } from './Particle.js';
 
 export class Player {
   constructor(y, charIndex, color, characters) {
-    this.size = 173;
-    this.width = 173;
-    this.height = 192;
+    this.size = 104;
+    this.width = 104;
+    this.height = 115;
     this.x = VIRTUAL_WIDTH / 2;
     this.y = y;
     this.initialY = y; // 初期Y座標を保存
@@ -13,9 +13,9 @@ export class Player {
     this.color = color;
     this.alive = true;
     this.direction = 0;
-    this.baseSpeed = 85 * 5 / 3 / 60;
+    this.baseSpeed = 85 / 60;
     this.speed = this.baseSpeed;
-    this.maxSpeed = (85 + 8 * 10) * 5 / 3 / 60;
+    this.maxSpeed = (85 + 8 * 10) / 60;
     this.pCount = 0;
     this.cost = 0;
     this.maxCost = 10;
@@ -48,7 +48,7 @@ export class Player {
     if (gameTime > 60) {
       const t = Math.min(Math.max((gameTime - 60) / (145 - 60), 0), 1);
       const initialGap = p2.initialY - p1.initialY;
-      const targetGap = -450;
+      const targetGap = -270;
       const allowedGap = initialGap + (targetGap - initialGap) * t;
       const midY = (p1.initialY + p2.initialY) / 2;
       p1_baseY = midY - allowedGap / 2;
@@ -58,7 +58,7 @@ export class Player {
     p1.y = p1_baseY;
     p2.y = p2_baseY;
 
-    const bounceHeight = 300;
+    const bounceHeight = 180;
     const bounceSpeed = 1.5;
     const bounceOffsetY = Math.abs(Math.sin(gameTime * bounceSpeed)) * bounceHeight;
 

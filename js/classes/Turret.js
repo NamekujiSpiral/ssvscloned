@@ -37,8 +37,8 @@ export class Turret {
   }
 
   fire() {
-    const bulletSpeed = 5;
-    const bulletSize  = 20;
+    const bulletSpeed = 3;
+    const bulletSize  = 12;
     const skill       = { behavior: 'straight', size: bulletSize };
 
     // タレット中心

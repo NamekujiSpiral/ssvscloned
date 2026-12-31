@@ -40,8 +40,8 @@ import {
   let autoOpponent = false;
   window.selectedPlanets = [0]; // 選択中のわくせい（複数選択可能）
 
-  let p1 = new Player(VIRTUAL_HEIGHT - VIRTUAL_BUTTON_HEIGHT - MARGIN_VIRTUAL - 120, window.selectedChar1, PLAYER_COLORS[0], characters);
-  let p2 = new Player(VIRTUAL_BUTTON_HEIGHT + MARGIN_VIRTUAL + 120, window.selectedChar2, PLAYER_COLORS[1], characters);
+  let p1 = new Player(VIRTUAL_HEIGHT - VIRTUAL_BUTTON_HEIGHT - MARGIN_VIRTUAL - 72, window.selectedChar1, PLAYER_COLORS[0], characters);
+  let p2 = new Player(VIRTUAL_BUTTON_HEIGHT + MARGIN_VIRTUAL + 72, window.selectedChar2, PLAYER_COLORS[1], characters);
   const players = [p1, p2];
   let bullets = [];
   let turrets = [];
@@ -74,11 +74,11 @@ import {
     player.cooldowns[idx] = COOLDOWN_DURATION;
 
     const bx = player.x;
-    const forwardOffset = 30;
+    const forwardOffset = 18;
     let by = player.y + (player === p1 ? -player.height / 2 - forwardOffset : player.height / 2 + forwardOffset);
 
 
-    if (skill.name === 'スーパーヘヴィ') by += (player === p1 ? 50 : -50);
+    if (skill.name === 'スーパーヘヴィ') by += (player === p1 ? 30 : -30);
 
     if (skill.behavior === 'twin') {
       const ang = 15 * Math.PI / 180;
@@ -89,7 +89,7 @@ import {
       return;
     }
     if (skill.behavior === 'tripleStar') {
-      by += (player === p1 ? 40 : -40);
+      by += (player === p1 ? 24 : -24);
       const sideSpeed = skill.speed;
       const angle = Math.PI / 15;
       const direction = (player === p1 ? -1 : 1);
@@ -97,7 +97,7 @@ import {
       // 中央の弾 (スキル本来の速度とサイズ)
       bullets.push(new Bullet(bx, by, 0, direction * skill.speed, player, skill));
 
-      const sideSkill = { ...skill, size: 60 };
+      const sideSkill = { ...skill, size: 36 };
       const vx = Math.sin(angle) * sideSpeed;
       const vy = Math.cos(angle) * sideSpeed * direction;
       bullets.push(new Bullet(bx, by, vx, vy, player, sideSkill));
@@ -200,36 +200,36 @@ import {
       const localY = y;
       // キャラリスト
       characters.forEach((c, i) => {
-        const itemY = 150 + i * 100;
-        if (localY > itemY - 30 && localY < itemY + 30) {
+        const itemY = 90 + i * 60;
+        if (localY > itemY - 18 && localY < itemY + 18) {
           if (localX < MENU_WIDTH / 2) window.selectedChar1 = i;
           else window.selectedChar2 = i;
           // 再生成
-          p1 = new Player(VIRTUAL_HEIGHT - VIRTUAL_BUTTON_HEIGHT - MARGIN_VIRTUAL - 120, window.selectedChar1, PLAYER_COLORS[0], characters);
-          p2 = new Player(VIRTUAL_BUTTON_HEIGHT + MARGIN_VIRTUAL + 120, window.selectedChar2, PLAYER_COLORS[1], characters);
+          p1 = new Player(VIRTUAL_HEIGHT - VIRTUAL_BUTTON_HEIGHT - MARGIN_VIRTUAL - 72, window.selectedChar1, PLAYER_COLORS[0], characters);
+          p2 = new Player(VIRTUAL_BUTTON_HEIGHT + MARGIN_VIRTUAL + 72, window.selectedChar2, PLAYER_COLORS[1], characters);
           players[0] = p1;
           players[1] = p2;
         }
       });
       // AIトグル
-      const aiY = 150 + characters.length * 100;
-      if (localY > aiY - 30 && localY < aiY + 30) {
+      const aiY = 90 + characters.length * 60;
+      if (localY > aiY - 18 && localY < aiY + 18) {
         autoOpponent = !autoOpponent;
       }
       // わくせい選択
-      const planetBaseY = 150 + (characters.length + 2) * 100;
+      const planetBaseY = 90 + (characters.length + 2) * 60;
       const planetYPositions = [
         planetBaseY,
-        planetBaseY + 100,
-        planetBaseY + 200,
+        planetBaseY + 60,
+        planetBaseY + 120,
+        planetBaseY + 180,
+        planetBaseY + 240,
         planetBaseY + 300,
-        planetBaseY + 400,
-        planetBaseY + 500,
-        planetBaseY + 600,
+        planetBaseY + 360,
       ];
 
       planetYPositions.forEach((planetY, index) => {
-        if (localY > planetY - 30 && localY < planetY + 30) {
+        if (localY > planetY - 18 && localY < planetY + 18) {
           if (index === 0) return; // Planet 0 cannot be deselected
           const planetIndex = window.selectedPlanets.indexOf(index);
           if (planetIndex > -1) {
@@ -241,13 +241,13 @@ import {
       });
 
       // デバッグボタン
-      const debugButtonY = planetBaseY + planetYPositions.length * 100;
-      if (localY > debugButtonY - 30 && localY < debugButtonY + 30) {
+      const debugButtonY = planetBaseY + planetYPositions.length * 60;
+      if (localY > debugButtonY - 18 && localY < debugButtonY + 18) {
         gameTime += 10;
       }
 
       // 閉じるアイコン
-      if (localY < 50 && localX > MENU_WIDTH - 50) {
+      if (localY < 30 && localX > MENU_WIDTH - 30) {
         closeMenu();
       }
       return;
@@ -341,7 +341,7 @@ import {
 
           const skill = player.multiShot.skill;
           const bx = player.x;
-          const forwardOffset = 30;
+          const forwardOffset = 18;
           let by = player.y + (player === p1 ? -player.height / 2 - forwardOffset : player.height / 2 + forwardOffset);
 
           let shotSkill = skill;
@@ -427,7 +427,7 @@ import {
     });
 
     players.forEach(pl => {
-        pl.speed = Math.min(pl.maxSpeed, pl.baseSpeed + (8 * 5 / 3 / 60) * pl.pCount);
+        pl.speed = Math.min(pl.maxSpeed, pl.baseSpeed + (8 / 60) * pl.pCount);
     });
 
     if (window.selectedPlanets.includes(1)) {

@@ -61,13 +61,13 @@ resize() {
 
 
   drawCostBar(player, y) {
-    const barH = 130;
+    const barH = 78;
     const segmentWidth = VIRTUAL_WIDTH / player.maxCost;
-    const segmentMargin = 13;
-    const cornerRadius = 10;
+    const segmentMargin = 8;
+    const cornerRadius = 6;
     const barY = y;
     const barHeight = barH;
-    const verticalMargin = 4; // 上下のマージン
+    const verticalMargin = 2.4; // 上下のマージン
 
     const intCost = Math.floor(player.cost);
 
@@ -76,7 +76,7 @@ resize() {
     this.ctx.fillRect(0, barY, VIRTUAL_WIDTH, barHeight);
 
     // 2. 中間: 10個の角丸長方形 (#2f2f31)
-    this.ctx.lineWidth = 8;
+    this.ctx.lineWidth = 4.8;
     for (let i = 0; i < player.maxCost; i++) {
         const x = i * segmentWidth + segmentMargin / 2;
         const w = segmentWidth - segmentMargin;
@@ -132,13 +132,13 @@ resize() {
 
       // ボタン背景
       this.ctx.fillStyle = !unlocked2 ? 'rgba(130,130,130,1)' : (!ready2 ? 'rgba(200,200,200,1)' : p2.color);
-      this.ctx.fillRect(x0, y0p, bwPx - 2, bhPx - 2);
+      this.ctx.fillRect(x0, y0p, bwPx - 1.2, bhPx - 1.2);
       this.ctx.fillStyle = !unlocked1 ? 'rgba(130,130,130,1)' : (!ready1 ? 'rgba(200,200,200,1)' : p1.color);
-      this.ctx.fillRect(x0, y0m, bwPx - 2, bhPx - 2);
+      this.ctx.fillRect(x0, y0m, bwPx - 1.2, bhPx - 1.2);
 
       // 押下フィードバック
-      if (this.isButtonPressed(pressedButtons, p2, i)) { this.ctx.fillStyle = 'rgba(0,0,0,0.3)'; this.ctx.fillRect(x0, y0p, bwPx - 2, bhPx - 2); }
-      if (this.isButtonPressed(pressedButtons, p1, i)) { this.ctx.fillStyle = 'rgba(0,0,0,0.3)'; this.ctx.fillRect(x0, y0m, bwPx - 2, bhPx - 2); }
+      if (this.isButtonPressed(pressedButtons, p2, i)) { this.ctx.fillStyle = 'rgba(0,0,0,0.3)'; this.ctx.fillRect(x0, y0p, bwPx - 1.2, bhPx - 1.2); }
+      if (this.isButtonPressed(pressedButtons, p1, i)) { this.ctx.fillStyle = 'rgba(0,0,0,0.3)'; this.ctx.fillRect(x0, y0m, bwPx - 1.2, bhPx - 1.2); }
 
       // 技名
       this.ctx.fillStyle = '#fff';
@@ -147,7 +147,7 @@ resize() {
       this.ctx.fillText(skill1.name, x0 + bwPx / 2, y0m + bhPx * 0.3);
 
       // コスト or 必要Pの星形表示
-      const starSize = 70 * 2 * 0.8; // =70
+      const starSize = 42 * 2 * 0.8; // =70
       const gap = starSize * 1.2;
 
       // p2
@@ -180,8 +180,8 @@ resize() {
       }
     }
 
-    const barH = 130;
-    const barMargin = 10; // Margin between bar and buttons
+    const barH = 78;
+    const barMargin = 6; // Margin between bar and buttons
 
     // Player cost bars
     this.drawCostBar(p2, bhPx + barMargin);
@@ -201,34 +201,34 @@ resize() {
       this.ctx.fillRect(menuX, 0, MENU_WIDTH, VIRTUAL_HEIGHT);
       // メニュー固定フォント
       this.ctx.fillStyle = '#fff';
-      this.ctx.font = '50px sans-serif';
+      this.ctx.font = '30px sans-serif';
       this.ctx.textAlign = 'left';
-      this.ctx.fillText('設定', menuX + 20, 80);
+      this.ctx.fillText('設定', menuX + 12, 48);
       // キャラ選択リスト
       characters.forEach((c, i) => {
-        const y = 150 + i * 100;
+        const y = 90 + i * 60;
         // キャラ名
         this.ctx.fillStyle = '#fff';
-        this.ctx.fillText(c.name, menuX + 20, y);
+        this.ctx.fillText(c.name, menuX + 12, y);
         // 選択状態
         if (i === window.selectedChar1) {
           this.ctx.fillStyle = PLAYER_COLORS[0];
-          this.ctx.fillText('(P1)', menuX + 20 + this.ctx.measureText(c.name).width + 10, y);
+          this.ctx.fillText('(P1)', menuX + 20 + this.ctx.measureText(c.name).width + 6, y);
         }
         if (i === window.selectedChar2) {
           this.ctx.fillStyle = PLAYER_COLORS[1];
-          this.ctx.fillText('(P2)', menuX + 20 + this.ctx.measureText(c.name).width + 60, y);
+          this.ctx.fillText('(P2)', menuX + 20 + this.ctx.measureText(c.name).width + 36, y);
         }
       });
       // AI項目
-      const aiY = 150 + characters.length * 100;
+      const aiY = 90 + characters.length * 60;
       this.ctx.fillStyle = '#fff';
-      this.ctx.fillText(`AI Opponent:`, menuX + 20, aiY);
+      this.ctx.fillText(`AI Opponent:`, menuX + 12, aiY);
       this.ctx.fillStyle = autoOpponent ? '#0f0' : '#f00';
-      this.ctx.fillText(autoOpponent ? 'ON' : 'OFF', menuX + 300, aiY);
+      this.ctx.fillText(autoOpponent ? 'ON' : 'OFF', menuX + 180, aiY);
 
       // わくせい選択
-      const planetBaseY = 150 + (characters.length + 2) * 100; // スペースを追加
+      const planetBaseY = 90 + (characters.length + 2) * 60; // スペースを追加
       const planetNames = [
         'デフォルト',
         'スピードわくせいB',
@@ -240,22 +240,22 @@ resize() {
       ];
 
       this.ctx.fillStyle = '#fff';
-      this.ctx.fillText('わくせい', menuX + 20, planetBaseY - 50);
+      this.ctx.fillText('わくせい', menuX + 20, planetBaseY - 30);
 
       planetNames.forEach((name, index) => {
-        const planetY = planetBaseY + index * 100;
+        const planetY = planetBaseY + index * 60;
         this.ctx.fillStyle = window.selectedPlanets.includes(index) ? '#0f0' : '#fff';
-        this.ctx.fillText(name, menuX + 40, planetY);
+        this.ctx.fillText(name, menuX + 24, planetY);
       });
 
       // デバッグボタン
       const debugButtonY = planetBaseY + planetNames.length * 100;
       this.ctx.fillStyle = '#fff';
-      this.ctx.fillText('時間+10s', menuX + 40, debugButtonY);
+      this.ctx.fillText('時間+10s', menuX + 24, debugButtonY);
 
       // 閉じるアイコン（白固定）
       this.ctx.fillStyle = '#fff';
-      this.ctx.fillText('✕', menuX + MENU_WIDTH - 40, 40);
+      this.ctx.fillText('✕', menuX + MENU_WIDTH - 24, 24);
     }
     this.ctx.restore();
   }

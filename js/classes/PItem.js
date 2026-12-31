@@ -5,9 +5,9 @@ export class PItem {
     this.x = x;
     this.y = y;
     this.owner = owner;
-    this.vy = 200; // 仮想単位/秒
+    this.vy = 120; // 仮想単位/秒
     if (this.owner.y < VIRTUAL_HEIGHT / 2) this.vy *= -1; // P2のアイテムは上向きに移動
-    this.size = 70;
+    this.size = 42;
     this.color = '#ef8503';
   }
 

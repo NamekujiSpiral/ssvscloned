@@ -7,20 +7,20 @@
   //gontaFont.load().then(font => document.fonts.add(font)).catch(err => console.error('Font load failed:', err));
 
   // 仮想解像度設定
-  const VIRTUAL_WIDTH = 1800;
-  const VIRTUAL_HEIGHT = 3200;
+  const VIRTUAL_WIDTH = 1080;
+  const VIRTUAL_HEIGHT = 1920;
 
   // UI領域設定
-  const virtualButtonHeight = 320;
-  const marginVirtual = 130;
+  const virtualButtonHeight = 192;
+  const marginVirtual = 78;
   const COOLDOWN_DURATION = 0.4;
 
   // メニュー設定
   let menuOpen = false;
   let menuX = VIRTUAL_WIDTH;
   let swipeStart = null;
-  const MENU_WIDTH = 800;
-  const SWIPE_THRESHOLD = 100;
+  const MENU_WIDTH = 480;
+  const SWIPE_THRESHOLD = 60;
 
   // ゲーム状態
   let gameOver = false;
@@ -40,37 +40,37 @@
   const characters = [
     {
       name: 'クジラ', skills: [
-        { name: 'ヘヴィショット', cost: 2, size: 220, speed: 7.5, behavior: 'straight', unlockP: 0, id: 61 },
-        { name: 'スーパーヘヴィ', cost: 5, size: 440, speed: 8, behavior: 'straight', unlockP: 3, id: 62 },
-        { name: 'だんまく', cost: 9, size: 150, speed: 4, behavior: 'danmaku', unlockP: 2, id: 63 }
+        { name: 'ヘヴィショット', cost: 2, size: 132, speed: 4.5, behavior: 'straight', unlockP: 0, id: 61 },
+        { name: 'スーパーヘヴィ', cost: 5, size: 264, speed: 4.8, behavior: 'straight', unlockP: 3, id: 62 },
+        { name: 'だんまく', cost: 9, size: 90, speed: 2.4, behavior: 'danmaku', unlockP: 2, id: 63 }
       ]
     },
     {
       name: 'ウサギ', skills: [
-        { name: 'ショット', cost: 2, size: 80, speed: 12, behavior: 'straight', unlockP: 0, id: 31 },
-        { name: 'だましレフト', cost: 3, size: 80, speed: 12, behavior: 'curveLeft', unlockP: 2, id: 32 },
-        { name: 'スピードショット', cost: 7, size: 80, speed: 50, behavior: 'straight', unlockP: 2, id: 33 }
+        { name: 'ショット', cost: 2, size: 48, speed: 7.2, behavior: 'straight', unlockP: 0, id: 31 },
+        { name: 'だましレフト', cost: 3, size: 48, speed: 7.2, behavior: 'curveLeft', unlockP: 2, id: 32 },
+        { name: 'スピードショット', cost: 7, size: 48, speed: 30, behavior: 'straight', unlockP: 2, id: 33 }
       ]
     },
     {
       name: 'カエル', skills: [
-        { name: 'プチショット', cost: 1, size: 30, speed: 6, behavior: 'straight', unlockP: 0, id: 81 },
-        { name: 'プチツイン', cost: 2, size: 30, speed: 6.2, behavior: 'twin', unlockP: 1, id: 82 },
-        { name: 'ジャンボふうせん', cost: 6, size: 30, speed: 6, behavior: 'balloon', unlockP: 2, id: 83 }
+        { name: 'プチショット', cost: 1, size: 18, speed: 3.6, behavior: 'straight', unlockP: 0, id: 81 },
+        { name: 'プチツイン', cost: 2, size: 18, speed: 3.72, behavior: 'twin', unlockP: 1, id: 82 },
+        { name: 'ジャンボふうせん', cost: 6, size: 18, speed: 3.6, behavior: 'balloon', unlockP: 2, id: 83 }
       ]
     },
     {
       name: 'ピエロ', skills: [
-        { name: 'ピエロショット', cost: 2, size: 80, speed: 12, behavior: 'straight', unlockP: 0, id: 151 },
-        { name: 'ミラーショット', cost: 4, size: 80, speed: 12, behavior: 'mirror', unlockP: 2, id: 152 },
-        { name: 'だましダブル', cost: 5, size: 80, speed: 12, behavior: 'trickDouble', unlockP: 2, id: 153 }
+        { name: 'ピエロショット', cost: 2, size: 48, speed: 7.2, behavior: 'straight', unlockP: 0, id: 151 },
+        { name: 'ミラーショット', cost: 4, size: 48, speed: 7.2, behavior: 'mirror', unlockP: 2, id: 152 },
+        { name: 'だましダブル', cost: 5, size: 48, speed: 7.2, behavior: 'trickDouble', unlockP: 2, id: 153 }
       ]
     },
     {
       name: 'test', skills: [
-        { name: 'test1', cost: 0, size: 200, speed: 3, behavior: 'straight', unlockP: 0, id: 901 },
-        { name: 'test2', cost: 3, size: 600, speed: 30, behavior: 'twin', unlockP: 0, id: 902 },
-        { name: 'testicle', cost: 1, size: 10, speed: 4, behavior: 'mirror', unlockP: 2, id: 903 }
+        { name: 'test1', cost: 0, size: 120, speed: 1.8, behavior: 'straight', unlockP: 0, id: 901 },
+        { name: 'test2', cost: 3, size: 360, speed: 18, behavior: 'twin', unlockP: 0, id: 902 },
+        { name: 'testicle', cost: 1, size: 6, speed: 2.4, behavior: 'mirror', unlockP: 2, id: 903 }
       ]
     }
   ];
@@ -83,7 +83,7 @@
   })
   const playerColors = ['#4af', '#fa4'];
 
-  const boxSize = 170;
+  const boxSize = 102;
   class Box {
     constructor() {
       let f;
@@ -98,7 +98,7 @@
       this.hp = this.id;
       this.side = Math.random() < 0.5 ? 'left' : 'right';
       this.x = this.side === 'left' ? - boxSize * 1.5 : VIRTUAL_WIDTH + boxSize * 1.5;
-      this.y = VIRTUAL_HEIGHT / 2 + (Math.random() * 400 - 200);
+      this.y = VIRTUAL_HEIGHT / 2 + (Math.random() * 240 - 120);
       const speeds = [boxSize, boxSize / 2, boxSize / 3, boxSize / 4];
       this.vx = (this.side === 'left' ? 1 : -1) * speeds[this.id - 1];
       this.size = boxSize;
@@ -114,13 +114,13 @@
     }
     draw() {
       const shakeOffset = this.shakeTime > 0
-        ? Math.sin((this.shakeTime / this.shakeDuration / 2) * Math.PI * 4) * 10 * this.shakeDirection
+        ? Math.sin((this.shakeTime / this.shakeDuration / 2) * Math.PI * 4) * 6 * this.shakeDirection
         : 0;
       ctx.fillStyle = "rgb(255, 238, 0)";
       ctx.fillRect(this.x - this.size / 2, this.y - this.size / 2 + shakeOffset, this.size, this.size);
       ctx.fillStyle = '#000';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.font = '100px sans-serif';
+      ctx.font = '60px sans-serif';
       ctx.fillText(this.hp, this.x, this.y + shakeOffset);
     }
     isOff() {
@@ -133,9 +133,9 @@
       this.x = x;
       this.y = y;
       this.owner = owner;
-      this.vy = 200; // 仮想単位/秒
+      this.vy = 120; // 仮想単位/秒
       if (this.owner === p2) this.vy *= -1;
-      this.size = 70;
+      this.size = 42;
       this.color = '#ff0';
     }
     update(dt) {
@@ -182,9 +182,9 @@
   }
   class Player {
     constructor(y, charIndex, color) {
-      this.size = 180;
-      this.width = 140;
-      this.height = 180;
+      this.size = 108;
+      this.width = 84;
+      this.height = 108;
       this.x = (VIRTUAL_WIDTH - this.width) / 2;
       this.y = y;
       this.character = charIndex;
@@ -192,11 +192,11 @@
       this.color = color;
       this.alive = true;
       this.direction = 0;
-      this.baseSpeed = 3;
+      this.baseSpeed = 1.8;
       this.speed = this.baseSpeed;
       this.maxSpeed = this.baseSpeed * 1.5;
       this.pCount = 0;
-      this.speed = 3;
+      this.speed = 1.8;
       this.cost = 0;
       this.maxCost = 10;
       this.costRate = 0.5;
@@ -209,9 +209,9 @@
         // 線形補間係数
         const tt = Math.min(Math.max((t - 60) / (145 - 60), 0), 1);
         // 開始時のギャップ
-        const initialGap = -2100;
+        const initialGap = -1260;
         // 目標ギャップ
-        const targetGap = -450;
+        const targetGap = -270;
         // 許可間隔
         const allowedGap = initialGap + (targetGap - initialGap) * tt;
         // p1は上方向に、p2は下方向に近づける
@@ -250,7 +250,7 @@
       if ((this.behavior === 'curveLeft' || this.behavior === 'curveRight') && !this.passed) {
         if ((this.vy < 0 && this.y < VIRTUAL_HEIGHT / 2) || (this.vy > 0 && this.y > VIRTUAL_HEIGHT / 2)) {
           this.passed = true;
-          this.vx = this.behavior === 'curveLeft' ? -4 : 4;
+          this.vx = this.behavior === 'curveLeft' ? -2.4 : 2.4;
         }
       }
       if (this.behavior === 'mirror' && !this.passed) {
@@ -263,9 +263,9 @@
         if (!this.passed && ((this.vy < 0 && this.y < VIRTUAL_HEIGHT / 2) || (this.vy > 0 && this.y > VIRTUAL_HEIGHT / 2))) {
           this.passed = true;
         }
-        if (this.passed && this.size < 600) {
-          const growthRate = 450; // px/sec
-          this.size = Math.min(600, this.size + growthRate * dt);
+        if (this.passed && this.size < 360) {
+          const growthRate = 270; // px/sec
+          this.size = Math.min(360, this.size + growthRate * dt);
         }
       }
       this.x += this.vx * dt * 60;
@@ -278,7 +278,7 @@
     isOff() { return this.y < 0 || this.y > VIRTUAL_HEIGHT; }
   }
 
-  let p1 = new Player(VIRTUAL_HEIGHT - virtualButtonHeight - marginVirtual - 200, selectedChar1, playerColors[0]);
+  let p1 = new Player(VIRTUAL_HEIGHT - virtualButtonHeight - marginVirtual - 120, selectedChar1, playerColors[0]);
   let p2 = new Player(virtualButtonHeight + marginVirtual, selectedChar2, playerColors[1]);
   const players = [p1, p2];
   let bullets = [];
@@ -312,22 +312,22 @@
       const localY = y;
       // キャラリスト
       characters.forEach((c, i) => {
-        const itemY = 150 + i * 100;
-        if (localY > itemY - 30 && localY < itemY + 30) {
+        const itemY = 90 + i * 60;
+        if (localY > itemY - 18 && localY < itemY + 18) {
           if (localX < MENU_WIDTH / 2) selectedChar1 = i;
           else selectedChar2 = i;
           // 再生成
-          p1 = new Player(VIRTUAL_HEIGHT - virtualButtonHeight - marginVirtual - 200, selectedChar1, playerColors[0]);
+          p1 = new Player(VIRTUAL_HEIGHT - virtualButtonHeight - marginVirtual - 120, selectedChar1, playerColors[0]);
           p2 = new Player(virtualButtonHeight + marginVirtual, selectedChar2, playerColors[1]);
         }
       });
       // AIトグル
-      const aiY = 150 + characters.length * 100;
-      if (localY > aiY - 30 && localY < aiY + 30) {
+      const aiY = 90 + characters.length * 60;
+      if (localY > aiY - 18 && localY < aiY + 18) {
         autoOpponent = !autoOpponent;
       }
       // 閉じるアイコン
-      if (localY < 50 && localX > MENU_WIDTH - 50) {
+      if (localY < 30 && localX > MENU_WIDTH - 30) {
         closeMenu();
       }
       return;
@@ -401,7 +401,7 @@
       bullets = [];
       boxes = [];
       pItems = [];
-      p1 = new Player(VIRTUAL_HEIGHT - virtualButtonHeight - marginVirtual - 200, 1, playerColors[0]);
+      p1 = new Player(VIRTUAL_HEIGHT - virtualButtonHeight - marginVirtual - 120, 1, playerColors[0]);
       p2 = new Player(virtualButtonHeight + marginVirtual, 1, playerColors[1]);
       breakTarget = null;
       gameOver = false;
@@ -818,7 +818,7 @@
     player.cooldowns[idx] = COOLDOWN_DURATION;
     const bx = player.x + player.width / 2;
     let by = player.y + (player === p1 ? -player.size / 2 : player.size + player.size / 2);
-    if (skill.name === 'スーパーヘヴィ') by += (player === p1 ? 50 : -50);
+    if (skill.name === 'スーパーヘヴィ') by += (player === p1 ? 30 : -30);
     if (skill.behavior === 'twin') {
       const ang = 15 * Math.PI / 180;
       const mag = skill.speed;
@@ -997,7 +997,7 @@ function loop(now) {
     ctx.fillText(skill1.name, x0 + bwPx / 2, y0m + bhPx * 0.25);
  
     // コスト or 必要Pの星形表示
-    const starSize = 70 * 2 * 0.8 * scaleY; // =70
+    const starSize = 42 * 2 * 0.8 * scaleY; // =70
     const gap = starSize * 1.2;
     // p2
     if (unlocked2) {
@@ -1052,7 +1052,7 @@ function loop(now) {
       }
     }
   }
-  const barH = 130 * scaleY;
+  const barH = 78 * scaleY;
   ctx.fillStyle = p2.color; ctx.fillRect(0, bhPx + 2, canvas.width * (p2.cost / p2.maxCost), barH);
   if (p2.cost >= p2.maxCost) { ctx.fillStyle = 'rgba(255,255,255,0.3)'; ctx.fillRect(0, bhPx + 2, canvas.width, barH); }
   ctx.fillStyle = p1.color; ctx.fillRect(0, canvas.height - bhPx - 2 - barH, canvas.width * (p1.cost / p1.maxCost), barH);
@@ -1074,30 +1074,30 @@ function loop(now) {
     ctx.fillRect(menuX, 0, MENU_WIDTH, VIRTUAL_HEIGHT);
     // メニュー固定フォント
     ctx.fillStyle = '#fff';
-    ctx.font = '50px sans-serif'; ctx.textAlign = 'left';
-    ctx.fillText('設定', menuX + 20, 80);
+    ctx.font = '30px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('設定', menuX + 12, 48);
     // キャラ選択リスト
     characters.forEach((c, i) => {
-      const y = 150 + i * 100;
+      const y = 90 + i * 60;
       // キャラ名
       ctx.fillStyle = '#fff';
-      ctx.fillText(c.name, menuX + 20, y);
+      ctx.fillText(c.name, menuX + 12, y);
       // 選択状態
       if (i === selectedChar1) {
-        ctx.fillStyle = playerColors[0]; ctx.fillText('(P1)', menuX + 20 + ctx.measureText(c.name).width + 10, y);
+        ctx.fillStyle = playerColors[0]; ctx.fillText('(P1)', menuX + 20 + ctx.measureText(c.name).width + 6, y);
       }
       if (i === selectedChar2) {
-        ctx.fillStyle = playerColors[1]; ctx.fillText('(P2)', menuX + 20 + ctx.measureText(c.name).width + 60, y);
+        ctx.fillStyle = playerColors[1]; ctx.fillText('(P2)', menuX + 20 + ctx.measureText(c.name).width + 36, y);
       }
     });
     // AI項目
-    const aiY = 150 + characters.length * 100;
-    ctx.fillStyle = '#fff'; ctx.fillText(`AI Opponent:`, menuX + 20, aiY);
+    const aiY = 90 + characters.length * 60;
+    ctx.fillStyle = '#fff'; ctx.fillText(`AI Opponent:`, menuX + 12, aiY);
     ctx.fillStyle = autoOpponent ? '#0f0' : '#f00';
-    ctx.fillText(autoOpponent ? 'ON' : 'OFF', menuX + 300, aiY);
+    ctx.fillText(autoOpponent ? 'ON' : 'OFF', menuX + 180, aiY);
     // 閉じるアイコン（白固定）
     ctx.fillStyle = '#fff';
-    ctx.fillText('✕', menuX + MENU_WIDTH - 40, 40);
+    ctx.fillText('✕', menuX + MENU_WIDTH - 24, 24);
     ctx.restore();
   }
   // 1. 箱の出現
@@ -1259,7 +1259,7 @@ requestAnimationFrame(loop);
         ctx.fillText(skill1.name, x0 + bwPx / 2, y0m + bhPx * 0.25);
     
         // コスト or 必要Pの星形表示
-        const starSize = 70 * 2 * 0.8 * scaleY; // =70
+        const starSize = 42 * 2 * 0.8 * scaleY; // =70
         const gap = starSize * 1.2;
         // p2
         if (unlocked2) {
@@ -1314,7 +1314,7 @@ requestAnimationFrame(loop);
           }
         }
       }
-      const barH = 130 * scaleY;
+      const barH = 78 * scaleY;
       ctx.fillStyle = p2.color; ctx.fillRect(0, bhPx + 2, canvas.width * (p2.cost / p2.maxCost), barH);
       if (p2.cost >= p2.maxCost) { ctx.fillStyle = 'rgba(255,255,255,0.3)'; ctx.fillRect(0, bhPx + 2, canvas.width, barH); }
       ctx.fillStyle = p1.color; ctx.fillRect(0, canvas.height - bhPx - 2 - barH, canvas.width * (p1.cost / p1.maxCost), barH);
