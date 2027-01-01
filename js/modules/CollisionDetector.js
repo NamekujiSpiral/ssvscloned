@@ -1,64 +1,21 @@
+// ワールド単位のAABB判定
 export class CollisionDetector {
+  static overlap(ax, ay, as, bx, by, bs, bHeight = null) {
+    const bh = bHeight ?? bs;
+    return Math.abs(ax - bx) * 2 < as + bs && Math.abs(ay - by) * 2 < as + bh;
+  }
   static checkBulletPlayerCollision(bullet, player) {
-    const bulletLeft = bullet.x - bullet.size / 2;
-    const bulletRight = bullet.x + bullet.size / 2;
-    const bulletTop = bullet.y - bullet.size / 2;
-    const bulletBottom = bullet.y + bullet.size / 2;
-
-    const hitWidth = player.hitWidth ?? player.width;
-    const playerLeft = player.x - hitWidth / 2;
-    const playerRight = player.x + hitWidth / 2;
-    const playerTop = player.y - player.height / 2;
-    const playerBottom = player.y + player.height / 2;
-
-    if (bulletRight > playerLeft && bulletLeft < playerRight && bulletBottom > playerTop && bulletTop < playerBottom) {
-      return true;
-    }
-    return false;
+    return Math.abs(bullet.x - player.x) * 2 < bullet.size + player.hitWidth &&
+           Math.abs(bullet.y - player.y) * 2 < bullet.size + player.height;
   }
-
   static checkBulletBoxCollision(bullet, box) {
-    const halfB = bullet.size / 2;
-    const halfBox = box.size / 2;
-    if (
-      bullet.x + halfB > box.x - halfBox &&
-      bullet.x - halfB < box.x + halfBox &&
-      bullet.y + halfB > box.y - halfBox &&
-      bullet.y - halfB < box.y + halfBox
-    ) {
-      return true;
-    }
-    return false;
+    return this.overlap(bullet.x, bullet.y, bullet.size, box.x, box.y, box.size);
   }
-
-  static checkBulletTurretCollision(bullet, turret) {
-    const halfB = bullet.size / 2;
-    const halfTurret = turret.size / 2;
-    if (
-      bullet.x + halfB > turret.x - halfTurret &&
-      bullet.x - halfB < turret.x + halfTurret &&
-      bullet.y + halfB > turret.y - halfTurret &&
-      bullet.y - halfB < turret.y + halfTurret
-    ) {
-      return true;
-    }
-    return false;
+  static checkBulletServantCollision(bullet, servant) {
+    return this.overlap(bullet.x, bullet.y, bullet.size, servant.x, servant.y, servant.size);
   }
-
   static checkPItemPlayerCollision(pItem, player) {
-    const itemLeft = pItem.x - pItem.size / 2;
-    const itemRight = pItem.x + pItem.size / 2;
-    const itemTop = pItem.y - pItem.size / 2;
-    const itemBottom = pItem.y + pItem.size / 2;
-
-    const playerLeft = player.x - player.width / 2;
-    const playerRight = player.x + player.width / 2;
-    const playerTop = player.y - player.height / 2;
-    const playerBottom = player.y + player.height / 2;
-
-    if (itemRight > playerLeft && itemLeft < playerRight && itemBottom > playerTop && itemTop < playerBottom) {
-      return true;
-    }
-    return false;
+    return Math.abs(pItem.x - player.x) * 2 < pItem.size + player.width &&
+           Math.abs(pItem.y - player.y) * 2 < pItem.size + player.height;
   }
 }

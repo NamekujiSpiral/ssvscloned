@@ -1,0 +1,129 @@
+import { WORLD_HALF_HEIGHT } from '../constants.js';
+
+export function bulletSizeWorld(size) {
+  // CSV size段階→実測の大きさ（ワールド単位）。0はスター系の特殊値
+  const table = { 0: 33 / 48, 1: 17 / 48, 2: 33 / 48, 3: 58 / 48, 4: 80 / 48, 5: 108 / 48, 9: 200 / 48, 10: 232 / 48, 12: 270 / 48 };
+  if (size == null) return 33 / 48;
+  if (table[size] != null) return table[size];
+  return Math.max(17 / 48, size * 22 / 48);
+}
+
+export class Bullet {
+  constructor(x, y, vx, vy, owner, weapon, motion = { kind: 'linear' }) {
+    this.x = x; this.y = y; this.vx = vx; this.vy = vy;
+    this.owner = owner; this.weapon = weapon; this.motion = motion;
+    this.size = motion.size ?? bulletSizeWorld(weapon ? weapon.size : 2);
+    this.originalSize = this.size;
+    this.piercing = !!(weapon && weapon.transfix);
+    this.ghost = weapon ? weapon.ghost : null;
+    this.life = 0;
+    this.initialX = x; this.initialY = y;
+    this.passed = false;
+    this.hitBoxes = new Set();
+    this.hitServants = new Set();
+    this.dead = false;
+  }
+  update(dt, context = {}) {
+    this.life += dt;
+    const m = this.motion;
+    const dir = this.owner.side; // 下=-1（上へ進む）, 上=+1（下へ進む）。進行方向は -side
+    switch (m.kind) {
+      case 'curve': // x = x0 + amp*sin(freq*t+phase), y等速
+        this.x = this.initialX + m.amp * Math.sin(m.freq * this.life + (m.phase || 0));
+        this.y += this.vy * dt;
+        break;
+      case 'expandingCurve': // 振幅が育つ（ウオ スイム）
+        this.x = this.initialX + m.ampRate * this.life * Math.sin(m.freq * this.life);
+        this.y += this.vy * dt;
+        break;
+      case 'formation': { // デルタ／ヘキサ
+        const radius = Math.min(m.radiusMax, m.radiusGrowth * this.life);
+        const rho = (m.index % 2 === 0) ? radius : radius / 2;
+        const theta = m.theta0 + m.index * 2 * Math.PI / m.count + m.omega * this.life;
+        this.x = this.initialX + rho * Math.cos(theta);
+        this.y = this.initialY - dir * m.centerSpeed * this.life - dir * rho * Math.sin(theta);
+        break;
+      }
+      case 'carousel': { // 中心等速＋回転半径（ムーンスプレッド等）
+        const theta = m.phase + m.omega * this.life;
+        const radius = Math.min(m.radiusMax, m.radiusGrowth * this.life);
+        this.x = this.initialX + radius * Math.cos(theta);
+        this.y = this.initialY - dir * m.centerSpeed * this.life - dir * radius * Math.sin(theta);
+        break;
+      }
+      case 'trochoid': { // ふわふわ: 中心等速＋半径が育つ円運動
+        const r = Math.min(m.radiusMax, m.radius0 + m.radiusGrowth * this.life);
+        const theta = m.omega * this.life;
+        this.x = this.initialX + r * Math.sin(theta);
+        this.y = this.initialY - dir * m.centerSpeed * this.life - dir * r * Math.cos(theta) + dir * m.radius0;
+        break;
+      }
+      case 'ellipse': { // ブーメラン: 中心等速＋楕円
+        const theta = m.omega * this.life;
+        this.x = this.initialX + m.ampX * Math.sin(theta);
+        this.y = this.initialY - dir * m.centerSpeed * this.life - dir * m.ampY * (1 - Math.cos(theta));
+        break;
+      }
+      case 'bezier': { // 三次ベジェ（制御点は発射位置基準、進行方向を+yとして定義）
+        const t = Math.min(1, this.life / m.duration);
+        const u = 1 - t;
+        const px = u*u*u*m.p0[0] + 3*u*u*t*m.p1[0] + 3*u*t*t*m.p2[0] + t*t*t*m.p3[0];
+        const py = u*u*u*m.p0[1] + 3*u*u*t*m.p1[1] + 3*u*t*t*m.p2[1] + t*t*t*m.p3[1];
+        this.x = this.initialX + px;
+        this.y = this.initialY - dir * py;
+        if (t >= 1) { // 終端速度で直進
+          const vx = 3 * (m.p3[0] - m.p2[0]) / m.duration;
+          const vy = -dir * 3 * (m.p3[1] - m.p2[1]) / m.duration;
+          this.x += vx * (this.life - m.duration);
+          this.y += vy * (this.life - m.duration);
+        }
+        break;
+      }
+      case 'banana': { // 弧を描いて横へずれる
+        const t = this.life;
+        this.x = this.initialX + m.side * m.amp * Math.sin(Math.min(Math.PI, m.freq * t));
+        this.y += this.vy * dt;
+        break;
+      }
+      case 'homing': { // ぎょらい等: 相手へ緩やかに寄る
+        const target = context.opponentOf ? context.opponentOf(this.owner) : null;
+        if (target) {
+          const dx = target.x - this.x;
+          this.vx += Math.max(-m.turn * dt, Math.min(m.turn * dt, dx * dt * 2));
+        }
+        this.x += this.vx * dt; this.y += this.vy * dt;
+        break;
+      }
+      default: { // linear + 特殊フラグ
+        this.x += this.vx * dt;
+        this.y += this.vy * dt;
+        if (!this.passed && ((dir < 0 && this.y > 0) || (dir > 0 && this.y < 0))) {
+          this.passed = true;
+          if (m.onCenter === 'mirror') this.x = -this.x;
+          if (m.onCenter === 'turn') this.vx = -this.vx;
+          if (m.onCenter === 'trick') this.vx = m.trickVx;
+        }
+        if (m.growTo && this.passed) {
+          this.size = Math.min(m.growTo, this.size + (m.growRate || 5) * dt);
+        }
+        if (m.sonar) this.size = Math.min(m.sonar, this.originalSize + this.life * 3);
+      }
+    }
+    if (context.mirrorPlanet) {
+      if (this.x < -11.25) this.x = 11.25;
+      if (this.x > 11.25) this.x = -11.25;
+    }
+  }
+  isVisible() {
+    if (this.ghost === 1 && this.life > 0.4) return false; // オバケ系不可視化（実測約12f）
+    return true;
+  }
+  draw(ctx) {
+    if (!this.isVisible()) return;
+    ctx.fillStyle = this.owner.color;
+    ctx.fillRect(this.x - this.size / 2, this.y - this.size / 2, this.size, this.size);
+  }
+  isOff() {
+    return Math.abs(this.y) > WORLD_HALF_HEIGHT + 2 || Math.abs(this.x) > 30;
+  }
+}
