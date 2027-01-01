@@ -345,9 +345,10 @@ import {
     players.forEach(player => {
       if (player.multiShot && player.multiShot.remaining > 0) {
         player.multiShot.timer -= dt;
-        if (player.multiShot.timer <= 0) {
+        while (player.multiShot && player.multiShot.remaining > 0 && player.multiShot.timer <= 0) {
           player.multiShot.remaining--;
-          player.multiShot.timer = player.multiShot.skill.behavior === 'danmaku' ? 1 / 6 : 0.2; // reset timer
+          // 余りを捨てずに足す。捨てると平均間隔が1/6秒より長くなり軌道の間隔が広がる
+          player.multiShot.timer += player.multiShot.skill.behavior === 'danmaku' ? 1 / 6 : 0.2;
 
           const skill = player.multiShot.skill;
           const bx = player.x;
