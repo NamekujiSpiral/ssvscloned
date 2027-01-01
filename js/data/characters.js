@@ -61,6 +61,14 @@ export const characters = [
       { name: 'さんれんぱつ', cost: 5, size: 36, speed: 7.2, behavior: 'tripleShot', unlockP: 2 },
       { name: 'はっぽんあし', cost: 8, size: 36, speed: 3.9, behavior: 'eightLegs', unlockP: 2 }
     ]
+  },
+  {
+    name: 'テンビン', skills: [
+      // てんびんショットは全コスト消費（costは最低消費1、表示はX）。大きさ・速さは消費で変わる（実測）
+      { name: 'てんびんショット', cost: 1, costLabel: 'X', size: 58, speed: 240 / 60, behavior: 'tenbinShot', unlockP: 0 },
+      { name: 'デルタ', cost: 6, size: 17, speed: 144 / 60, behavior: 'delta', unlockP: 2 },
+      { name: 'ヘキサ', cost: 9, size: 17, speed: 144 / 60, behavior: 'hexa', unlockP: 2 }
+    ]
   }
 ];
 

@@ -73,7 +73,14 @@ import {
     if (player.pCount < skill._cumUnlockP) return;
     if (player.cost < skill.cost || player.cooldowns[idx] > 0 || gameOver) return;
 
-    player.cost -= skill.cost;
+    // てんびんショットは全コスト消費。消費量で弾の大きさと速さが決まる
+    let tenbinSpent = 0;
+    if (skill.behavior === 'tenbinShot') {
+      tenbinSpent = Math.min(10, Math.max(1, Math.floor(player.cost)));
+      player.cost -= tenbinSpent;
+    } else {
+      player.cost -= skill.cost;
+    }
     player.cooldowns[idx] = COOLDOWN_DURATION;
 
     const bx = player.x;
@@ -157,6 +164,27 @@ import {
       const r = DANMAKU_RATIOS[0];
       const vy = skill.speed / Math.sqrt(1 + r * r) * (player === p1 ? -1 : 1);
       bullets.push(new Bullet(bx, by, Math.abs(vy) * r, vy, player, skill));
+      return;
+    }
+    if (skill.behavior === 'tenbinShot') {
+      // 大きさ（消費1〜10、実測。6・7・9・10は5.5中心の対称性からの予測）
+      const TENBIN_SIZES = [17, 58, 154, 204, 252, 252, 204, 154, 58, 17];
+      const size = TENBIN_SIZES[tenbinSpent - 1];
+      const speed = (tenbinSpent <= 2 ? 240 : 260) / 60;
+      bullets.push(new Bullet(bx, by, 0, (player === p1 ? -speed : speed), player, { ...skill, size }));
+      return;
+    }
+    if (skill.behavior === 'delta' || skill.behavior === 'hexa') {
+      // 隊列弾（実測）: 中心144/s上昇、外側半径min(上限,成長速度×t)、内側は半径1/2、全弾貫通
+      // z_k(t) = x0 + i(y0-144t) + (1/2)^(k mod 2) * min(上限,成長速度*t) * exp(i(θ0 + k*360°/弾数 + ωt))
+      const params = skill.behavior === 'delta'
+        ? { count: 6, radiusMax: 288, radiusGrowth: 192, theta0: Math.PI / 2, omega: 25 * Math.PI / 180 }
+        : { count: 12, radiusMax: 480, radiusGrowth: 288, theta0: Math.PI / 6, omega: -30 * Math.PI / 180 };
+      const direction = (player === p1 ? -1 : 1);
+      for (let k = 0; k < params.count; k++) {
+        bullets.push(new Bullet(bx, by, 0, direction * skill.speed, player,
+          { ...skill, behavior: 'formation', piercing: true, formation: { ...params, index: k, direction } }));
+      }
       return;
     }
     bullets.push(new Bullet(bx, by, 0, (player === p1 ? -skill.speed : skill.speed), player, skill));
@@ -387,7 +415,7 @@ import {
       let bulletShouldBeRemoved = false; // 弾が削除されるべきかどうかのフラグ
 
       boxes = boxes.filter(box => {
-        if (CollisionDetector.checkBulletBoxCollision(b, box)) {
+        if (!b.skill.piercing && CollisionDetector.checkBulletBoxCollision(b, box)) {
           box.shakeDirection = -Math.sign(b.vy);
           box.shakeTime = box.shakeDuration;
           box.hp--;

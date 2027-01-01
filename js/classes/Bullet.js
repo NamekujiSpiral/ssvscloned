@@ -16,13 +16,22 @@ export class Bullet {
     // for curveShot and eightLegs
     this.life = 0;
     this.initialX = x;
+    this.initialY = y;
     this.skill = skill; // skill has amplitude and frequency
   }
 
   update(dt, isMirrorPlanet = false, isMirrorPlanetB = false) {
     this.life += dt;
 
-    if (this.behavior === 'curveShot') {
+    if (this.behavior === 'formation') {
+      // デルタ／ヘキサの隊列弾。位置は経過時間から直接決める
+      const f = this.skill.formation;
+      const radius = Math.min(f.radiusMax, f.radiusGrowth * this.life);
+      const rho = (f.index % 2 === 0) ? radius : radius / 2;
+      const theta = f.theta0 + f.index * 2 * Math.PI / f.count + f.omega * this.life;
+      this.x = this.initialX + rho * Math.cos(theta);
+      this.y = this.initialY + f.direction * 144 * this.life + f.direction * rho * Math.sin(theta);
+    } else if (this.behavior === 'curveShot') {
       const amplitude = 72;
       const frequency = 2 * Math.PI;
       this.x = this.initialX + amplitude * Math.sin(this.life * frequency);
@@ -62,7 +71,9 @@ export class Bullet {
         this.size = Math.min(360, this.size + growthRate * dt);
       }
     }
-    this.y += this.vy * dt * 60;
+    if (this.behavior !== 'formation') {
+      this.y += this.vy * dt * 60;
+    }
 
     if (isMirrorPlanet) {
       if (this.x < -this.size) this.x = VIRTUAL_WIDTH;
