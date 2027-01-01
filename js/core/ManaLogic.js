@@ -4,4 +4,5 @@ export class ManaLogic {
   canSpend(cost) { return this.mana >= cost; }
   spend(cost) { this.mana = Math.max(0, this.mana - cost); }
   fill() { this.mana = this.maxMana; }
+  gain(n) { this.mana = Math.min(this.maxMana, this.mana + n); }
 }

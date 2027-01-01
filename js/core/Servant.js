@@ -9,7 +9,7 @@ export class Servant {
     this.hp = 1;
     this.life = 0;
     this.interval = weapon.arg_int02 > 0 ? weapon.arg_int02 : null;
-    this.timer = this.interval;
+    this.timer = this.interval ? 0.6 : null; // 初弾約0.6秒後（子羊実測）
     this.dead = false;
   }
   update(dt, context) {

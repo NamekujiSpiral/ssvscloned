@@ -4,10 +4,10 @@ export class FireEllipseLogic {
   static boomerang(player, weapon, forward) {
     // arg_float01=回転速度(deg/s), arg_float02=円の最大横幅
     const omega = (weapon.arg_float01 || 70) * Math.PI / 180;
-    const ampX = (weapon.arg_float02 || 0.5) / 2;
+    const ampX = weapon.arg_float02 || 0.5; // 横振幅そのもの（仮）
     const x = player.x, y = player.y - player.side * forward;
     return new Bullet(x, y, 0, 0, player, weapon, {
-      kind: 'ellipse', ampX, ampY: 8, omega, centerSpeed: weapon.bullet_speed,
+      kind: 'ellipse', ampX, ampY: Math.abs(-player.side * 20 - y) / 2, omega, centerSpeed: 0, boomerang: true,
     });
   }
   static fluffy(player, weapon, forward, cycleIndex) {

@@ -51,7 +51,7 @@ export class FireLogic {
     }
     return bullets;
   }
-  static carousel(player, weapon, forward, count, radiusMax, radiusGrowth, omegaDeg, phase0 = 0) {
+  static carousel(player, weapon, forward, count, radiusMax, radiusGrowth, omegaDeg, phase0 = 0, centerSpeed = null) {
     const p = this.launchPos(player, forward);
     const bullets = [];
     for (let k = 0; k < count; k++) {
@@ -59,7 +59,7 @@ export class FireLogic {
         kind: 'carousel', radiusMax, radiusGrowth,
         omega: omegaDeg * Math.PI / 180,
         phase: phase0 + k * 2 * Math.PI / count,
-        centerSpeed: weapon.bullet_speed,
+        centerSpeed: centerSpeed ?? weapon.bullet_speed,
       }));
     }
     return bullets;

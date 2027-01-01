@@ -617,3 +617,27 @@ export const CharacterMaster = [
   ]
  }
 ];
+export const TransformedCharacters = [
+ {
+  "character_id": 500,
+  "name": "Baphomet",
+  "name_ja": "バフォメット",
+  "sprite_name": "baphomet",
+  "speed": 1.7,
+  "mana": 0.5,
+  "skills": [
+   {
+    "order": 1,
+    "weapon_id": 7702
+   },
+   {
+    "order": 2,
+    "weapon_id": 7770
+   },
+   {
+    "order": 3,
+    "weapon_id": 8100
+   }
+  ]
+ }
+];

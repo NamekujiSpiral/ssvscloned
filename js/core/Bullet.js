@@ -2,7 +2,7 @@ import { WORLD_HALF_HEIGHT } from '../constants.js';
 
 export function bulletSizeWorld(size) {
   // CSV size段階→実測の大きさ（ワールド単位）。0はスター系の特殊値
-  const table = { 0: 33 / 48, 1: 17 / 48, 2: 33 / 48, 3: 58 / 48, 4: 80 / 48, 5: 108 / 48, 9: 200 / 48, 10: 232 / 48, 12: 270 / 48 };
+  const table = { 0: 33 / 48, 1: 17 / 48, 2: 33 / 48, 3: 58 / 48, 4: 83 / 48, 5: 108 / 48, 9: 200 / 48, 10: 232 / 48, 12: 280 / 48, 16: 370 / 48 };
   if (size == null) return 33 / 48;
   if (table[size] != null) return table[size];
   return Math.max(17 / 48, size * 22 / 48);
@@ -79,9 +79,20 @@ export class Bullet {
         }
         break;
       }
-      case 'banana': { // 弧を描いて横へずれる
+      case 'banana': { // curve=半径の円弧。初期方向は前方からside側へ45度、速さ一定で回転
+        const w = m.speed / m.radius; const phi0 = Math.PI / 4;
+        this.x = this.initialX + m.side * m.radius * (Math.sin(phi0) - Math.sin(phi0 - w * this.life));
+        this.y = this.initialY - dir * m.radius * (Math.cos(phi0 - w * this.life) - Math.cos(phi0));
+        break;
+      }
+      case 'accel': { // ぎょらい: 初速から加速して上限へ
+        const v = Math.min(m.maxSpeed, m.v0 + m.accel * this.life);
+        this.y += -dir * v * dt;
+        break;
+      }
+      case 'knife': { // なげナイフ: 外向きにレーンへ入ってから真前方
         const t = this.life;
-        this.x = this.initialX + m.side * m.amp * Math.sin(Math.min(Math.PI, m.freq * t));
+        this.x = this.initialX + m.side * Math.min(1.25, 4.7 * t);
         this.y += this.vy * dt;
         break;
       }
@@ -103,19 +114,24 @@ export class Bullet {
           if (m.onCenter === 'turn') this.vx = -this.vx;
           if (m.onCenter === 'trick') this.vx = m.trickVx;
         }
-        if (m.growTo && this.passed) {
+        if (m.trickRatio != null) { // だまし: 0.5秒から0.8秒で方向比へ寄せる
+          const k = Math.max(0, Math.min(1, (this.life - 0.5) / 0.3));
+          this.vx = Math.abs(this.vy) * m.trickRatio * k;
+        }
+        if (m.growTo && this.life > 1.5) { // ジャンボふうせん: 1.5秒後に急速に膨らむ（仮）
           this.size = Math.min(m.growTo, this.size + (m.growRate || 5) * dt);
         }
         if (m.sonar) this.size = Math.min(m.sonar, this.originalSize + this.life * 3);
       }
     }
+    if (context.opponentOf) { const o = context.opponentOf(this.owner); this.nearOpponent = o && Math.abs(o.y - this.y) < 3; }
     if (context.mirrorPlanet) {
       if (this.x < -11.25) this.x = 11.25;
       if (this.x > 11.25) this.x = -11.25;
     }
   }
   isVisible() {
-    if (this.ghost === 1 && this.life > 0.4) return false; // オバケ系不可視化（実測約12f）
+    if (this.ghost === 1 && this.life > 0.4 && !this.nearOpponent) return false; // オバケ系不可視化（実測約12f、相手近くで再表示は仮）
     return true;
   }
   draw(ctx) {

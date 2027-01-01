@@ -56,13 +56,19 @@ import { WORLD_WIDTH, WORLD_HEIGHT, BUTTON_HEIGHT, MENU_WIDTH, SWIPE_THRESHOLD, 
     noteUnsupported: type => unsupportedTypes.add(type),
     servantCount: player => bulletManager.servants.filter(s => s.owner === player).length,
     fireServantWeapon: servant => {
-      servant.cycle = (servant.cycle || 0) + 1;
+      const cycle = servant.cycle || 0;
+      servant.cycle = cycle + 1;
       Weapon.fireInternal(servant.owner, servant.weapon.arg_int01,
-        { x: servant.x, y: servant.y }, { ...context, servantCycle: () => servant.cycle });
+        { x: servant.x, y: servant.y }, { ...context, servantCycle: () => cycle });
     },
     hatchServant: servant => {
       const row = WeaponMasterById.get(servant.weapon.arg_int01);
       if (row) { servant.weapon = row; servant.interval = row.arg_int02 || null; servant.timer = servant.interval; }
+    },
+    commandServants: player => {
+      for (const s of bulletManager.servants.filter(s => s.owner === player && (s.weapon.weapon_id === 7711 || s.weapon.weapon_id === 7771))) {
+        context.fireServantWeapon(s);
+      }
     },
     detonateServants: player => {
       for (const s of bulletManager.servants.filter(s => s.owner === player)) {
@@ -187,10 +193,13 @@ import { WORLD_WIDTH, WORLD_HEIGHT, BUTTON_HEIGHT, MENU_WIDTH, SWIPE_THRESHOLD, 
       ...context,
       mirrorPlanet: stageParam.planets.includes(2),
     });
-    // ボーイフレンド同時最大3体
+    // 設置物は同種同時最大3体（仮）
     for (const pl of players) {
-      const friends = bulletManager.servants.filter(s => s.owner === pl && s.weapon.type === 'boy_friend');
-      while (friends.length > 3) friends.shift().dead = true;
+      const byType = {};
+      for (const s of bulletManager.servants.filter(s => s.owner === pl)) {
+        (byType[s.weapon.type] ||= []).push(s);
+      }
+      for (const list of Object.values(byType)) while (list.length > 3) list.shift().dead = true;
     }
     bulletManager.servants = bulletManager.servants.filter(s => !s.dead);
     for (const box of boxes) box.update(dt);
@@ -232,7 +241,16 @@ import { WORLD_WIDTH, WORLD_HEIGHT, BUTTON_HEIGHT, MENU_WIDTH, SWIPE_THRESHOLD, 
       }
       bulletManager.servants = bulletManager.servants.filter(s => !s.dead);
       if (removed) return false;
+      // ブーメランキャッチ: 戻ってきた弾を自機で受けると1コスト回復
+      if (b.motion.boomerang && b.life > 4 && Math.abs(b.x - b.owner.x) < 1 && Math.abs(b.y - b.owner.y) < 2) {
+        b.owner.manaLogic.gain(1);
+        return false;
+      }
       const target = b.owner === p1 ? p2 : p1;
+      if (b.motion.charm && CollisionDetector.checkBulletPlayerCollision(b, target)) {
+        target.charmTime = b.motion.charm;
+        return false;
+      }
       if (CollisionDetector.checkBulletPlayerCollision(b, target)) {
         if (!target.isHit) {
           target.onHit();

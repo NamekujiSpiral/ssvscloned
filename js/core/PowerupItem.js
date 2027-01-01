@@ -1,7 +1,7 @@
 export class PowerupItem {
   constructor(x, y, owner, isHealP = false) {
     this.x = x; this.y = y; this.owner = owner; this.isHealP = isHealP;
-    this.vy = owner.side * -1 * (200 / 48); // 破壊した側へ落ちる（速さは旧実装値）
+    this.vy = owner.side * -1 * (64 / 48); // 破壊した側へ落ちる（実測1件 約1.33/s）
     this.size = 70 / 48;
     this.color = isHealP ? '#29b6f6' : '#ef8503';
   }

@@ -4,13 +4,13 @@ export class FireTweenLogic {
   static banana(player, weapon, forward, side = 1) {
     const x = player.x, y = player.y - player.side * forward;
     return new Bullet(x, y, 0, -player.side * weapon.bullet_speed, player, weapon, {
-      kind: 'banana', side, amp: (weapon.curve || 10) / 5, freq: Math.PI / 2,
+      kind: 'banana', side, radius: weapon.curve || 10, speed: weapon.bullet_speed,
     });
   }
   static trick(player, weapon, forward, trickVx) {
     const x = player.x, y = player.y - player.side * forward;
     return new Bullet(x, y, 0, -player.side * weapon.bullet_speed, player, weapon, {
-      kind: 'linear', onCenter: 'trick', trickVx,
+      kind: 'linear', trickRatio: trickVx,
     });
   }
   static mirror(player, weapon, forward) {
@@ -25,7 +25,7 @@ export class FireTweenLogic {
   }
   static balloon(player, weapon, forward) {
     const x = player.x, y = player.y - player.side * forward;
-    const growTo = (weapon.arg_int01 || 16) * 22 / 48;
+    const growTo = 370 / 48; // size段階16の外挿（仮）
     return new Bullet(x, y, 0, -player.side * weapon.bullet_speed, player, weapon, {
       kind: 'linear', growTo, growRate: 270 / 48,
     });
