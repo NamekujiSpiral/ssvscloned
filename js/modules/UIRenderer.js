@@ -1,4 +1,4 @@
-import { VIRTUAL_WIDTH, VIRTUAL_HEIGHT, VIRTUAL_BUTTON_HEIGHT, MENU_WIDTH, PLAYER_COLORS } from '../constants.js';
+import { VIRTUAL_WIDTH, VIRTUAL_HEIGHT, VIRTUAL_BUTTON_WIDTH, VIRTUAL_BUTTON_HEIGHT, COST_SEGMENT_WIDTH, COST_SEGMENT_HEIGHT, COST_SEGMENT_PITCH, MENU_WIDTH, PLAYER_COLORS } from '../constants.js';
 import { characters } from '../data/characters.js';
 
 export class UIRenderer {
@@ -61,13 +61,13 @@ resize() {
 
 
   drawCostBar(player, y) {
-    const barH = 78;
-    const segmentWidth = VIRTUAL_WIDTH / player.maxCost;
-    const segmentMargin = 8;
+    const barH = COST_SEGMENT_HEIGHT;
+    const segmentWidth = COST_SEGMENT_PITCH;
+    const segmentMargin = COST_SEGMENT_PITCH - COST_SEGMENT_WIDTH;
     const cornerRadius = 6;
     const barY = y;
     const barHeight = barH;
-    const verticalMargin = 2.4; // 上下のマージン
+    const verticalMargin = 0;
 
     const intCost = Math.floor(player.cost);
 
@@ -116,11 +116,12 @@ resize() {
 
     // UI描画
     const bhPx = VIRTUAL_BUTTON_HEIGHT;
-    const bwPx = VIRTUAL_WIDTH / 3;
+    const bwPx = VIRTUAL_BUTTON_WIDTH;
+    const buttonPitch = VIRTUAL_WIDTH / 3; // 横ピッチ360、ボタン幅354で間隔6
     this.ctx.textAlign = 'center';
 
     for (let i = 0; i < 3; i++) {
-      const x0 = i * bwPx;
+      const x0 = i * buttonPitch;
       const y0p = 0;
       const y0m = VIRTUAL_HEIGHT - bhPx;
       const skill2 = p2.skills[i];
@@ -132,13 +133,13 @@ resize() {
 
       // ボタン背景
       this.ctx.fillStyle = !unlocked2 ? 'rgba(130,130,130,1)' : (!ready2 ? 'rgba(200,200,200,1)' : p2.color);
-      this.ctx.fillRect(x0, y0p, bwPx - 1.2, bhPx - 1.2);
+      this.ctx.fillRect(x0, y0p, bwPx, bhPx);
       this.ctx.fillStyle = !unlocked1 ? 'rgba(130,130,130,1)' : (!ready1 ? 'rgba(200,200,200,1)' : p1.color);
-      this.ctx.fillRect(x0, y0m, bwPx - 1.2, bhPx - 1.2);
+      this.ctx.fillRect(x0, y0m, bwPx, bhPx);
 
       // 押下フィードバック
-      if (this.isButtonPressed(pressedButtons, p2, i)) { this.ctx.fillStyle = 'rgba(0,0,0,0.3)'; this.ctx.fillRect(x0, y0p, bwPx - 1.2, bhPx - 1.2); }
-      if (this.isButtonPressed(pressedButtons, p1, i)) { this.ctx.fillStyle = 'rgba(0,0,0,0.3)'; this.ctx.fillRect(x0, y0m, bwPx - 1.2, bhPx - 1.2); }
+      if (this.isButtonPressed(pressedButtons, p2, i)) { this.ctx.fillStyle = 'rgba(0,0,0,0.3)'; this.ctx.fillRect(x0, y0p, bwPx, bhPx); }
+      if (this.isButtonPressed(pressedButtons, p1, i)) { this.ctx.fillStyle = 'rgba(0,0,0,0.3)'; this.ctx.fillRect(x0, y0m, bwPx, bhPx); }
 
       // 技名
       this.ctx.fillStyle = '#fff';
@@ -180,7 +181,7 @@ resize() {
       }
     }
 
-    const barH = 78;
+    const barH = COST_SEGMENT_HEIGHT;
     const barMargin = 6; // Margin between bar and buttons
 
     // Player cost bars

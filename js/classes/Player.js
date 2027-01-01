@@ -1,12 +1,12 @@
-import { VIRTUAL_WIDTH, VIRTUAL_HEIGHT } from '../constants.js';
+import { VIRTUAL_WIDTH, VIRTUAL_HEIGHT, PLAYER_WIDTH, PLAYER_HEIGHT, PLAYER_HIT_WIDTH, MOVE_SPEED_BASE, MOVE_SPEED_MAX, COST_RATE, ZERO_GAP } from '../constants.js';
 import { Particle } from './Particle.js';
 
 export class Player {
   constructor(y, charIndex, color, characters) {
-    this.size = 104;
-    this.width = 104;
-    this.hitWidth = 68; // 当たり判定横幅（実測: ヘヴィ108との半幅合計約88）
-    this.height = 115;
+    this.size = PLAYER_WIDTH;
+    this.width = PLAYER_WIDTH;
+    this.hitWidth = PLAYER_HIT_WIDTH;
+    this.height = PLAYER_HEIGHT;
     this.x = VIRTUAL_WIDTH / 2;
     this.y = y;
     this.initialY = y; // 初期Y座標を保存
@@ -14,13 +14,13 @@ export class Player {
     this.color = color;
     this.alive = true;
     this.direction = 0;
-    this.baseSpeed = 85 / 60;
+    this.baseSpeed = MOVE_SPEED_BASE / 60; // px/frame換算（85/s）
     this.speed = this.baseSpeed;
-    this.maxSpeed = (85 + 8 * 10) / 60;
+    this.maxSpeed = MOVE_SPEED_MAX / 60;
     this.pCount = 0;
     this.cost = 0;
     this.maxCost = 10;
-    this.costRate = 0.5;
+    this.costRate = COST_RATE;
     this.cooldowns = this.skills.map(_ => 0);
     this.bounceOffsetY = 0;
     this.dir = y > VIRTUAL_HEIGHT / 2 ? 1 : -1 ;
@@ -49,7 +49,7 @@ export class Player {
     if (gameTime > 60) {
       const t = Math.min(Math.max((gameTime - 60) / (145 - 60), 0), 1);
       const initialGap = p2.initialY - p1.initialY;
-      const targetGap = -270;
+      const targetGap = -ZERO_GAP;
       const allowedGap = initialGap + (targetGap - initialGap) * t;
       const midY = (p1.initialY + p2.initialY) / 2;
       p1_baseY = midY - allowedGap / 2;
@@ -98,7 +98,7 @@ export class Player {
         return;
       }
 
-      player.x += player.direction * player.speed;
+      player.x += player.direction * player.speed * dt * 60; // speedはpx/frame換算、実速度は85+8xP /s
 
       if (isMirrorPlanet) {
         if (player.x < -player.width) player.x = VIRTUAL_WIDTH;

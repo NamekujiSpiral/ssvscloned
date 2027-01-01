@@ -10,7 +10,9 @@ import {
   VIRTUAL_WIDTH,
   VIRTUAL_HEIGHT,
   VIRTUAL_BUTTON_HEIGHT,
-  MARGIN_VIRTUAL,
+  INITIAL_GAP,
+  MOVE_SPEED_PER_P,
+  COST_RATE,
   COOLDOWN_DURATION,
   MENU_WIDTH,
   SWIPE_THRESHOLD,
@@ -40,8 +42,8 @@ import {
   let autoOpponent = false;
   window.selectedPlanets = [0]; // 選択中のわくせい（複数選択可能）
 
-  let p1 = new Player(VIRTUAL_HEIGHT - VIRTUAL_BUTTON_HEIGHT - MARGIN_VIRTUAL - 72, window.selectedChar1, PLAYER_COLORS[0], characters);
-  let p2 = new Player(VIRTUAL_BUTTON_HEIGHT + MARGIN_VIRTUAL + 72, window.selectedChar2, PLAYER_COLORS[1], characters);
+  let p1 = new Player(VIRTUAL_HEIGHT / 2 + INITIAL_GAP / 2, window.selectedChar1, PLAYER_COLORS[0], characters);
+  let p2 = new Player(VIRTUAL_HEIGHT / 2 - INITIAL_GAP / 2, window.selectedChar2, PLAYER_COLORS[1], characters);
   const players = [p1, p2];
   let bullets = [];
   let turrets = [];
@@ -243,8 +245,8 @@ import {
           if (localX < MENU_WIDTH / 2) window.selectedChar1 = i;
           else window.selectedChar2 = i;
           // 再生成
-          p1 = new Player(VIRTUAL_HEIGHT - VIRTUAL_BUTTON_HEIGHT - MARGIN_VIRTUAL - 72, window.selectedChar1, PLAYER_COLORS[0], characters);
-          p2 = new Player(VIRTUAL_BUTTON_HEIGHT + MARGIN_VIRTUAL + 72, window.selectedChar2, PLAYER_COLORS[1], characters);
+          p1 = new Player(VIRTUAL_HEIGHT / 2 + INITIAL_GAP / 2, window.selectedChar1, PLAYER_COLORS[0], characters);
+          p2 = new Player(VIRTUAL_HEIGHT / 2 - INITIAL_GAP / 2, window.selectedChar2, PLAYER_COLORS[1], characters);
           players[0] = p1;
           players[1] = p2;
         }
@@ -458,7 +460,7 @@ import {
     // 4. Pアイテム取得とわくせい効果
     players.forEach(pl => {
       pl.speed = pl.baseSpeed;
-      pl.costRate = 0.5;
+      pl.costRate = COST_RATE;
     });
 
     pItems = pItems.filter(pi => {
@@ -473,7 +475,7 @@ import {
     });
 
     players.forEach(pl => {
-        pl.speed = Math.min(pl.maxSpeed, pl.baseSpeed + (8 / 60) * pl.pCount);
+        pl.speed = Math.min(pl.maxSpeed, pl.baseSpeed + (MOVE_SPEED_PER_P / 60) * pl.pCount);
     });
 
     if (window.selectedPlanets.includes(1)) {

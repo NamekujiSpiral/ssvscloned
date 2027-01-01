@@ -1,6 +1,19 @@
 export const VIRTUAL_WIDTH = 1080;
 export const VIRTUAL_HEIGHT = 1920;
+export const VIRTUAL_BUTTON_WIDTH = 354; // 技ボタン実測 354x162（横ピッチ360、間隔6）
 export const VIRTUAL_BUTTON_HEIGHT = 162;
+export const COST_SEGMENT_WIDTH = 100; // コスト目盛り実測 100x73
+export const COST_SEGMENT_HEIGHT = 73;
+export const COST_SEGMENT_PITCH = 108; // 横ピッチ108、間隔8
+export const PLAYER_WIDTH = 104; // キャラ本体実測 約104x115
+export const PLAYER_HEIGHT = 115;
+export const PLAYER_HIT_WIDTH = 68; // 当たり判定横幅（ヘヴィ108との半幅合計約88）
+export const MOVE_SPEED_BASE = 85; // 移動速度 85+8xP (/s)
+export const MOVE_SPEED_PER_P = 8;
+export const MOVE_SPEED_MAX = 165;
+export const COST_RATE = 0.5; // 1コスト/60f = 0.5コスト/s
+export const INITIAL_GAP = 1152; // 初期の縦距離（実測）
+export const ZERO_GAP = 384; // ゼロ距離の縦距離（実測、2:25）
 export const MARGIN_VIRTUAL = 84;
 export const COOLDOWN_DURATION = 0.4;
 export const MENU_WIDTH = 480;
