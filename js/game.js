@@ -35,6 +35,7 @@ import {
 
   // 操作記録
   const pressedButtons = new Map();
+  const fadingButtons = []; // キャンセル時の暗転フェードアウト（実測約4f）
 
   // 選択キャラ
   window.selectedChar1 = 8; // P1の選択キャラをグローバルに
@@ -85,12 +86,12 @@ import {
     }
     player.cooldowns[idx] = COOLDOWN_DURATION;
 
+    // 発射位置（実測、キャラ論理中心基準）: 標準は前方96、スーパーヘヴィ90、だんまく120、デルタ／ヘキサは中心0
     const bx = player.x;
-    const forwardOffset = 18;
-    let by = player.y + (player === p1 ? -player.height / 2 - forwardOffset : player.height / 2 + forwardOffset);
-
-
-    if (skill.name === 'スーパーヘヴィ') by += (player === p1 ? 30 : -30);
+    const forward = (skill.behavior === 'delta' || skill.behavior === 'hexa') ? 0
+      : skill.behavior === 'danmaku' ? 120
+      : skill.name === 'スーパーヘヴィ' ? 90 : 96;
+    let by = player.y + (player === p1 ? -forward : forward);
 
     if (skill.behavior === 'twin') {
       const ang = 15 * Math.PI / 180;
@@ -101,7 +102,6 @@ import {
       return;
     }
     if (skill.behavior === 'tripleStar') {
-      by += (player === p1 ? 24 : -24);
       const sideSpeed = skill.speed;
       const angle = Math.atan(0.3); // 横/縦比0.30（実測）
       const direction = (player === p1 ? -1 : 1);
@@ -295,8 +295,8 @@ import {
     // 以下は元のpointerdown処理
     const idx = Math.floor(x / (VIRTUAL_WIDTH / 3));
     const bh = VIRTUAL_BUTTON_HEIGHT;
-    if (y < bh) { pressedButtons.set(e.pointerId, { player: p2, idx }); return; }
-    if (y > VIRTUAL_HEIGHT - bh) { pressedButtons.set(e.pointerId, { player: p1, idx }); return; }
+    if (y < bh) { pressedButtons.set(e.pointerId, { player: p2, idx, start: performance.now() }); return; }
+    if (y > VIRTUAL_HEIGHT - bh) { pressedButtons.set(e.pointerId, { player: p1, idx, start: performance.now() }); return; }
     if (!gameOver) {
       const pl = y > VIRTUAL_HEIGHT / 2 ? p1 : p2;
       if (pl === p2 && autoOpponent) return;
@@ -336,6 +336,9 @@ import {
         (player === p1 && y > VIRTUAL_HEIGHT - VIRTUAL_BUTTON_HEIGHT && idxUp === idx)
       ) {
         fire(player, idx, p1, p2);
+      } else {
+        // キャンセル: 発射もコスト消費もなく、暗転が約4fで戻る（実測）
+        fadingButtons.push({ player, idx, start: performance.now() });
       }
     }
     pressedButtons.delete(e.pointerId);
@@ -343,6 +346,8 @@ import {
 
   function handlePointerCancel(e) {
     swipeStart = null;
+    const info = pressedButtons.get(e.pointerId);
+    if (info) fadingButtons.push({ player: info.player, idx: info.idx, start: performance.now() });
     pressedButtons.delete(e.pointerId);
   }
 
@@ -382,8 +387,8 @@ import {
 
           const skill = player.multiShot.skill;
           const bx = player.x;
-          const forwardOffset = 18;
-          let by = player.y + (player === p1 ? -player.height / 2 - forwardOffset : player.height / 2 + forwardOffset);
+          const forward = skill.behavior === 'danmaku' ? 120 : 96; // 発射位置（実測）
+          let by = player.y + (player === p1 ? -forward : forward);
 
           let shotSkill = skill;
           if (skill.behavior === 'eightLegs') {
@@ -417,16 +422,30 @@ import {
       let bulletShouldBeRemoved = false; // 弾が削除されるべきかどうかのフラグ
 
       boxes = boxes.filter(box => {
-        if (!b.skill.piercing && CollisionDetector.checkBulletBoxCollision(b, box)) {
-          box.shakeDirection = -Math.sign(b.vy);
-          box.shakeTime = box.shakeDuration;
-          box.hp--;
-          if (box.hp <= 0) {
-            dropP(box.x, box.y, b.owner);
-            bulletShouldBeRemoved = true; // 箱が破壊されたら弾も削除
-            return false; // 箱を削除
+        if (CollisionDetector.checkBulletBoxCollision(b, box)) {
+          if (b.skill.piercing) {
+            // 貫通弾も箱を削る。同じ箱は1発につき1回だけ削り、弾は進み続ける
+            if (!b.hitBoxes.has(box)) {
+              b.hitBoxes.add(box);
+              box.shakeDirection = -Math.sign(b.vy);
+              box.shakeTime = box.shakeDuration;
+              box.hp--;
+              if (box.hp <= 0) {
+                dropP(box.x, box.y, b.owner);
+                return false; // 箱を削除（弾は消えない）
+              }
+            }
+          } else {
+            box.shakeDirection = -Math.sign(b.vy);
+            box.shakeTime = box.shakeDuration;
+            box.hp--;
+            if (box.hp <= 0) {
+              dropP(box.x, box.y, b.owner);
+              bulletShouldBeRemoved = true; // 箱が破壊されたら弾も削除
+              return false; // 箱を削除
+            }
+            bulletShouldBeRemoved = true; // 箱に当たったら弾も削除
           }
-          bulletShouldBeRemoved = true; // 箱に当たったら弾も削除
         }
         return true; // 箱を残す
       });
@@ -553,7 +572,7 @@ import {
 
     updateGameLogic(dt);
     drawGameElements(dt);
-    uiRenderer.draw(p1, p2, pressedButtons, menuOpen, menuX, autoOpponent);
+    uiRenderer.draw(p1, p2, pressedButtons, menuOpen, menuX, autoOpponent, fadingButtons);
 
     requestAnimationFrame(loop);
   }

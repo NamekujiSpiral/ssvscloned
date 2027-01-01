@@ -11,6 +11,7 @@ export class Bullet {
     this.size = skill.size;
     this.behavior = skill.behavior;
     this.passed = false;
+    this.hitBoxes = new Set(); // 貫通弾が既に削った箱（同じ箱は1回だけ）
     this.planetEffectApplied = false; // わくせい効果が適用されたか
 
     // for curveShot and eightLegs

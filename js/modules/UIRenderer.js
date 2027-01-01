@@ -111,7 +111,7 @@ resize() {
     this.ctx.fillRect(0, barY, totalProgressWidth, barHeight);
   }
 
-  draw(p1, p2, pressedButtons, menuOpen, menuX, autoOpponent) {
+  draw(p1, p2, pressedButtons, menuOpen, menuX, autoOpponent, fadingButtons = []) {
     this.ctx.save();
 
     // UI描画
@@ -137,9 +137,26 @@ resize() {
       this.ctx.fillStyle = !unlocked1 ? 'rgba(130,130,130,1)' : (!ready1 ? 'rgba(200,200,200,1)' : p1.color);
       this.ctx.fillRect(x0, y0m, bwPx, bhPx);
 
-      // 押下フィードバック
-      if (this.isButtonPressed(pressedButtons, p2, i)) { this.ctx.fillStyle = 'rgba(0,0,0,0.3)'; this.ctx.fillRect(x0, y0p, bwPx, bhPx); }
-      if (this.isButtonPressed(pressedButtons, p1, i)) { this.ctx.fillStyle = 'rgba(0,0,0,0.3)'; this.ctx.fillRect(x0, y0m, bwPx, bhPx); }
+      // ため表示（実測）: 押しているボタンだけ約0.76倍に暗転、約3fで最暗。文字・大きさは不変
+      const pressAlpha = (player) => {
+        let alpha = 0;
+        for (const info of pressedButtons.values()) {
+          if (info.player === player && info.idx === i) {
+            alpha = Math.max(alpha, 0.24 * Math.min(1, (performance.now() - info.start) / 100));
+          }
+        }
+        for (let k = fadingButtons.length - 1; k >= 0; k--) {
+          const f = fadingButtons[k];
+          const elapsed = performance.now() - f.start;
+          if (elapsed > 133) { fadingButtons.splice(k, 1); continue; } // キャンセル復帰は約4f
+          if (f.player === player && f.idx === i) alpha = Math.max(alpha, 0.24 * (1 - elapsed / 133));
+        }
+        return alpha;
+      };
+      const alpha2 = pressAlpha(p2);
+      if (alpha2 > 0) { this.ctx.fillStyle = `rgba(0,0,0,${alpha2})`; this.ctx.fillRect(x0, y0p, bwPx, bhPx); }
+      const alpha1 = pressAlpha(p1);
+      if (alpha1 > 0) { this.ctx.fillStyle = `rgba(0,0,0,${alpha1})`; this.ctx.fillRect(x0, y0m, bwPx, bhPx); }
 
       // 技名
       this.ctx.fillStyle = '#fff';
