@@ -65,6 +65,9 @@ import {
     pItems.push(new PItem(x, y, owner));
   }
 
+  // だんまく（クジラ）横/縦速度比の発射順7周期（実測）
+  const DANMAKU_RATIOS = [-0.5, 0, 0.5, -0.75, -0.25, 0.25, 0.75];
+
   function fire(player, idx, p1, p2) {
     const skill = player.skills[idx];
     if (player.pCount < skill._cumUnlockP) return;
@@ -91,13 +94,13 @@ import {
     if (skill.behavior === 'tripleStar') {
       by += (player === p1 ? 24 : -24);
       const sideSpeed = skill.speed;
-      const angle = Math.PI / 15;
+      const angle = Math.atan(0.3); // 横/縦比0.30（実測）
       const direction = (player === p1 ? -1 : 1);
 
       // 中央の弾 (スキル本来の速度とサイズ)
       bullets.push(new Bullet(bx, by, 0, direction * skill.speed, player, skill));
 
-      const sideSkill = { ...skill, size: 36 };
+      const sideSkill = { ...skill, size: 33 };
       const vx = Math.sin(angle) * sideSpeed;
       const vy = Math.cos(angle) * sideSpeed * direction;
       bullets.push(new Bullet(bx, by, vx, vy, player, sideSkill));
@@ -147,6 +150,13 @@ import {
     if (skill.behavior === 'eightLegs') {
       player.multiShot = { remaining: 7, skill: skill, timer: 0.2, shotIndex: 1 };
       bullets.push(new Bullet(bx, by, 0, (player === p1 ? -skill.speed : skill.speed), player, { ...skill, shotIndex: 1 }));
+      return;
+    }
+    if (skill.behavior === 'danmaku') {
+      player.multiShot = { remaining: 24, skill: skill, timer: 1 / 6, shotIndex: 1 };
+      const r = DANMAKU_RATIOS[0];
+      const vy = skill.speed / Math.sqrt(1 + r * r) * (player === p1 ? -1 : 1);
+      bullets.push(new Bullet(bx, by, Math.abs(vy) * r, vy, player, skill));
       return;
     }
     bullets.push(new Bullet(bx, by, 0, (player === p1 ? -skill.speed : skill.speed), player, skill));
@@ -337,7 +347,7 @@ import {
         player.multiShot.timer -= dt;
         if (player.multiShot.timer <= 0) {
           player.multiShot.remaining--;
-          player.multiShot.timer = 0.2; // reset timer
+          player.multiShot.timer = player.multiShot.skill.behavior === 'danmaku' ? 1 / 6 : 0.2; // reset timer
 
           const skill = player.multiShot.skill;
           const bx = player.x;
@@ -350,7 +360,14 @@ import {
             shotSkill = { ...skill, shotIndex: player.multiShot.shotIndex };
           }
           
-          bullets.push(new Bullet(bx, by, 0, (player === p1 ? -shotSkill.speed : shotSkill.speed), player, shotSkill));
+          if (skill.behavior === 'danmaku') {
+            player.multiShot.shotIndex++;
+            const r = DANMAKU_RATIOS[(player.multiShot.shotIndex - 1) % DANMAKU_RATIOS.length];
+            const vy = shotSkill.speed / Math.sqrt(1 + r * r) * (player === p1 ? -1 : 1);
+            bullets.push(new Bullet(bx, by, Math.abs(vy) * r, vy, player, shotSkill));
+          } else {
+            bullets.push(new Bullet(bx, by, 0, (player === p1 ? -shotSkill.speed : shotSkill.speed), player, shotSkill));
+          }
 
           if (player.multiShot.remaining === 0) {
             player.multiShot = null;

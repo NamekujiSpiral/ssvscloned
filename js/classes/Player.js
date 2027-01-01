@@ -5,6 +5,7 @@ export class Player {
   constructor(y, charIndex, color, characters) {
     this.size = 104;
     this.width = 104;
+    this.hitWidth = 68; // 当たり判定横幅（実測: ヘヴィ108との半幅合計約88）
     this.height = 115;
     this.x = VIRTUAL_WIDTH / 2;
     this.y = y;

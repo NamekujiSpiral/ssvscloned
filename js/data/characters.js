@@ -1,9 +1,9 @@
 export const characters = [
   {
     name: 'クジラ', skills: [
-      { name: 'ヘヴィショット', cost: 2, size: 108, speed: 3.9, behavior: 'straight', unlockP: 0 },
-      { name: 'スーパーヘヴィ', cost: 5, size: 228, speed: 4.2, behavior: 'straight', unlockP: 3 },
-      { name: 'だんまく', cost: 9, size: 90, speed: 2.4, behavior: 'danmaku', unlockP: 2 }
+      { name: 'ヘヴィショット', cost: 2, size: 108, speed: 216 / 60, behavior: 'straight', unlockP: 0 },
+      { name: 'スーパーヘヴィ', cost: 5, size: 232, speed: 240 / 60, behavior: 'straight', unlockP: 3 },
+      { name: 'だんまく', cost: 9, size: 17, speed: 144 / 60, behavior: 'danmaku', unlockP: 2 }
     ]
   },
   {
@@ -51,7 +51,7 @@ export const characters = [
   {
     name: 'ヒトデ', skills: [
       { name: 'しょぼショット', cost: 1, size: 33, speed: 2.4, behavior: 'straight', unlockP: 0 },
-      { name: 'トリプルスター', cost: 5, size: 48, speed: 4.5, behavior: 'tripleStar', unlockP: 2 },
+      { name: 'トリプルスター', cost: 5, size: 58, speed: 336 / 60, behavior: 'tripleStar', unlockP: 2 },
       { name: 'プチだんまく', cost: 7, size: 18, speed: 2.4, behavior: 'pdanmaku', unlockP: 2 }
     ]
   },

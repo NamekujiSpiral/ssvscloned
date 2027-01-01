@@ -5,8 +5,9 @@ export class CollisionDetector {
     const bulletTop = bullet.y - bullet.size / 2;
     const bulletBottom = bullet.y + bullet.size / 2;
 
-    const playerLeft = player.x - player.width / 2;
-    const playerRight = player.x + player.width / 2;
+    const hitWidth = player.hitWidth ?? player.width;
+    const playerLeft = player.x - hitWidth / 2;
+    const playerRight = player.x + hitWidth / 2;
     const playerTop = player.y - player.height / 2;
     const playerBottom = player.y + player.height / 2;
 
